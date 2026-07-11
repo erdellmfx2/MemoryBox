@@ -4,10 +4,10 @@ This list keeps the journal personal first: every memory belongs to a day, the a
 
 ## Next: complete the everyday journal
 
-- [ ] **Finish the photo and visual-memory area.** Give it the same framed, welcoming visual language as the date picker and journal composer: a clear empty state, a horizontal memory shelf, larger image previews, and a visible count of photos for the selected day.
+- [x] **Finish the photo and visual-memory area.** Give it the same framed, welcoming visual language as the date picker and journal composer: a clear empty state, a horizontal memory shelf, larger image previews, and a visible count of photos for the selected day.
 - [ ] **Connect to the photo library.** Keep the existing photo-picker flow, add a clear permission and import experience, copy each selected photo into MemoryBox’s private storage, and allow a person to remove a photo without deleting it from their Photos library.
 - [ ] **Improve the weather memory.** Replace the placeholder location with an opt-in chosen/current location; save a weather snapshot with each journal day; use historical weather for past dates; and make the room’s sky, lighting, and sound reflect clear, cloudy, rainy, or snowy days. Provide a graceful manual-weather choice when no network or location is available.
-- [ ] **Make saved dates easier to revisit.** Highlight days with text, photos, voice, figurines, or trophies in the calendar, and add a “previous memory” / “next memory” control.
+- [x] **Make saved dates easier to revisit.** Highlight days with text, photos, voice, figurines, or trophies in the calendar, and add a “previous memory” / “next memory” control.
 
 ## Spatial memories and figurines
 

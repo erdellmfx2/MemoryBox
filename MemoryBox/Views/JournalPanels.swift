@@ -4,6 +4,7 @@ import SwiftUI
 struct WeatherMoodPanel: View {
     let weather: WeatherData?
     let isLoading: Bool
+    var chooseManualWeather: ((String) -> Void)?
 
     private var symbol: String {
         switch weather?.condition {
@@ -41,6 +42,16 @@ struct WeatherMoodPanel: View {
                 }
             }
             Spacer()
+
+            Menu("Weather", systemImage: "slider.horizontal.3") {
+                Text("Choose manually when weather is unavailable")
+                Divider()
+                ForEach(["Sunny", "Cloudy", "Rainy", "Snowy"], id: \.self) { condition in
+                    Button(condition) { chooseManualWeather?(condition) }
+                }
+            }
+            .buttonStyle(.bordered)
+            .tint(.white)
         }
         .padding(22)
         .background(
@@ -60,8 +71,17 @@ struct PhotoMemoryPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Visual memories", systemImage: "photo.on.rectangle.angled")
-                .font(.headline)
+            HStack {
+                Label("Visual memories", systemImage: "photo.on.rectangle.angled")
+                    .font(.headline)
+                Spacer()
+                Text("\(viewModel.currentEntry.imagePaths.count) \(viewModel.currentEntry.imagePaths.count == 1 ? "photo" : "photos")")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(.white.opacity(0.14), in: Capsule())
+            }
 
             if viewModel.currentEntry.imagePaths.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
@@ -103,7 +123,7 @@ struct PhotoMemoryPanel: View {
                                 } placeholder: {
                                     ProgressView()
                                 }
-                                .frame(width: 132, height: 168)
+                                .frame(width: 196, height: 228)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                                 Button {
@@ -123,9 +143,13 @@ struct PhotoMemoryPanel: View {
             }
 
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                Label(isImporting ? "Saving photo…" : "Add a photo", systemImage: "plus")
+                Label(isImporting ? "Saving photo…" : "Choose from your photo library", systemImage: "plus")
                     .frame(maxWidth: .infinity)
             }
+
+            Text("Photos are copied into Memory Box. Removing one here never removes it from your Photos library.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             .disabled(isImporting)
             .buttonStyle(.bordered)
             .onChange(of: selectedPhoto) { _, item in

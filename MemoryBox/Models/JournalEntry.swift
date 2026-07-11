@@ -10,6 +10,7 @@ struct JournalEntry: Identifiable, Codable, Hashable {
     var audioPath: String?
     var audioPaths: [String]?
     var figurines: [DayFigurine]?
+    var weatherSnapshot: WeatherData?
     
     init(
         date: Date,
@@ -19,7 +20,8 @@ struct JournalEntry: Identifiable, Codable, Hashable {
         imagePaths: [String] = [],
         audioPath: String? = nil,
         audioPaths: [String]? = nil,
-        figurines: [DayFigurine]? = nil
+        figurines: [DayFigurine]? = nil,
+        weatherSnapshot: WeatherData? = nil
     ) {
         self.date = date
         self.title = title
@@ -29,6 +31,7 @@ struct JournalEntry: Identifiable, Codable, Hashable {
         self.audioPath = audioPath
         self.audioPaths = audioPaths
         self.figurines = figurines
+        self.weatherSnapshot = weatherSnapshot
     }
 
     var savedAudioPaths: [String] {
