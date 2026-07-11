@@ -47,6 +47,20 @@ struct DatePickerView: View {
                         }
                     }
                 }
+
+                HStack(spacing: 12) {
+                    Button("Previous memory", systemImage: "chevron.left") {
+                        viewModel.openPreviousMemory()
+                    }
+                    .disabled(viewModel.previousMemoryDate == nil || viewModel.isRecordingVoice || viewModel.isPlayingVoice)
+
+                    Button("Next memory", systemImage: "chevron.right") {
+                        viewModel.openNextMemory()
+                    }
+                    .disabled(viewModel.nextMemoryDate == nil || viewModel.isRecordingVoice || viewModel.isPlayingVoice)
+                }
+                .font(.caption.weight(.medium))
+                .buttonStyle(.bordered)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)

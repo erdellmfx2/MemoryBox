@@ -148,6 +148,16 @@ struct WeatherWindow: View {
                 .foregroundStyle(.white)
 
                 Spacer(minLength: 0)
+
+                Menu("Weather", systemImage: "slider.horizontal.3") {
+                    Text("Use a manual choice when location or network is unavailable")
+                    Divider()
+                    ForEach(["Sunny", "Cloudy", "Rainy", "Snowy"], id: \.self) { condition in
+                        Button(condition) { viewModel.chooseManualWeather(condition: condition) }
+                    }
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
             }
             .padding(28)
         }

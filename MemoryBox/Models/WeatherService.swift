@@ -1,6 +1,6 @@
 import Foundation
 
-struct WeatherData: Identifiable {
+struct WeatherData: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var date: Date
     var condition: String // "Sunny", "Rainy", "Cloudy", "Snowy"

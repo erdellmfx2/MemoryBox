@@ -80,6 +80,24 @@ final class JournalViewModel {
         saveCurrentEntry()
     }
 
+    func chooseManualWeather(condition: String) {
+        let imageName: String
+        switch condition {
+        case "Rainy", "Snowy": imageName = "WeatherImage2"
+        default: imageName = "SkyCeiling"
+        }
+        currentWeather = WeatherData(
+            date: selectedDate,
+            condition: condition,
+            temperature: currentWeather?.temperature ?? 72,
+            imageName: imageName
+        )
+        if hasContent(currentEntry) {
+            currentEntry.weatherSnapshot = currentWeather
+            saveCurrentEntry()
+        }
+    }
+
     func addImage(path: String) {
         guard !currentEntry.imagePaths.contains(path) else { return }
         currentEntry.imagePaths.append(path)
@@ -152,6 +170,30 @@ final class JournalViewModel {
     var currentAudioPaths: [String] { currentEntry.savedAudioPaths }
     var currentFigurines: [DayFigurine] { currentEntry.attachedFigurines }
 
+    var previousMemoryDate: Date? {
+        entries.values
+            .filter { $0.date < selectedDate && hasMeaningfulEntry(on: $0.date) }
+            .map(\.date)
+            .max()
+    }
+
+    var nextMemoryDate: Date? {
+        entries.values
+            .filter { $0.date > selectedDate && hasMeaningfulEntry(on: $0.date) }
+            .map(\.date)
+            .min()
+    }
+
+    func openPreviousMemory() {
+        guard let previousMemoryDate else { return }
+        updateSelection(date: previousMemoryDate)
+    }
+
+    func openNextMemory() {
+        guard let nextMemoryDate else { return }
+        updateSelection(date: nextMemoryDate)
+    }
+
     func addFigurine(_ kind: FigurineKind) {
         var figurines = currentEntry.attachedFigurines
         figurines.append(DayFigurine(kind: kind))
@@ -181,19 +223,24 @@ final class JournalViewModel {
 
     private func saveCurrentEntry() {
         let day = Calendar.current.startOfDay(for: currentEntry.date)
-        let hasContent = !currentEntry.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || !currentEntry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || !currentEntry.imagePaths.isEmpty
-            || !currentEntry.savedAudioPaths.isEmpty
-            || !currentEntry.attachedFigurines.isEmpty
+        let hasContent = hasContent(currentEntry)
 
         if hasContent {
+            currentEntry.weatherSnapshot = currentWeather
             entries[day] = currentEntry
         } else {
             entries.removeValue(forKey: day)
         }
 
         persistEntries()
+    }
+
+    private func hasContent(_ entry: JournalEntry) -> Bool {
+        !entry.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !entry.imagePaths.isEmpty
+            || !entry.savedAudioPaths.isEmpty
+            || !entry.attachedFigurines.isEmpty
     }
 
     private func persistEntries() {
@@ -214,7 +261,7 @@ final class JournalViewModel {
             let weather = await WeatherService.shared.getWeather(for: date)
             guard !Task.isCancelled, let self else { return }
             guard Calendar.current.isDate(self.selectedDate, inSameDayAs: requestedDay) else { return }
-            self.currentWeather = weather
+            self.currentWeather = self.currentEntry.weatherSnapshot ?? weather
             self.isLoadingWeather = false
         }
     }
