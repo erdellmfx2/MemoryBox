@@ -11,7 +11,7 @@ This list keeps the journal personal first: every memory belongs to a day, the a
 
 ## Spatial memories and figurines
 
-- [ ] **Create a figurine library.** Let a person choose a small 3D figurine or trophy that represents a selected date, then give it a name and optional note.
+- [x] **Create a figurine library.** Let a person choose a small 3D figurine or trophy that represents a selected date, then give it a name and optional note.
 - [ ] **Add placement mode.** In an immersive space, let the person pick up a figurine, preview it anywhere in free space, rotate/scale it, and confirm its location with a clear Save placement action.
 - [ ] **Restore the setup for that date.** Save each figurine’s journal date, model, and layout. Use a visionOS world anchor for real-room placement, plus the app’s own stored figurine metadata. When a person returns to the same place and opens that date, restore the figurines where they arranged them; otherwise offer a “place in front of me” recovery action.
 - [ ] **Add layout editing.** Include Move, Rotate, Delete, Reset layout, and “show only this day’s figurines.” Do not make a saved layout permanent without an explicit save.
