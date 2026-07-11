@@ -5,6 +5,7 @@ struct MemoryOptionsWindow: View {
     @Environment(JournalViewModel.self) private var viewModel
     @State private var jumpDate = Date()
     @State private var showDeleteConfirmation = false
+    @State private var showShareMemory = false
 
     var body: some View {
         ScrollView {
@@ -51,6 +52,10 @@ struct MemoryOptionsWindow: View {
                 }
 
                 section("Current day") {
+                    Button("Create a Memory Card", systemImage: "square.and.arrow.up") {
+                        showShareMemory = true
+                    }
+                    .buttonStyle(.borderedProminent)
                     Button("Delete this entry", systemImage: "trash", role: .destructive) {
                         showDeleteConfirmation = true
                     }
@@ -73,6 +78,9 @@ struct MemoryOptionsWindow: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This removes the text, photos, figurines, and all voice recordings for the selected day.")
+        }
+        .sheet(isPresented: $showShareMemory) {
+            MemoryShareSheet(entry: viewModel.currentEntry, weather: viewModel.currentWeather)
         }
     }
 
