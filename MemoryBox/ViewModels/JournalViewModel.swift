@@ -235,6 +235,37 @@ final class JournalViewModel {
         persistEntries()
     }
 
+    /// Removes local photos and recordings, while retaining the written journal.
+    func deleteAllMedia() {
+        do {
+            try mediaStore.deleteAll()
+            for day in Array(entries.keys) {
+                entries[day]?.imagePaths = []
+                entries[day]?.audioPath = nil
+                entries[day]?.audioPaths = []
+            }
+            currentEntry.imagePaths = []
+            currentEntry.audioPath = nil
+            currentEntry.audioPaths = []
+            persistEntries()
+        } catch {
+            lastSaveError = "Memory Box could not remove all local media."
+        }
+    }
+
+    /// Removes the journal and every app-owned media file from this device.
+    func deleteJournal() {
+        do {
+            try mediaStore.deleteAll()
+            try store.deleteAll()
+            entries = [:]
+            currentEntry = JournalEntry(date: selectedDate)
+            lastSaveError = nil
+        } catch {
+            lastSaveError = "Memory Box could not delete this journal."
+        }
+    }
+
     private func saveCurrentEntry() {
         let day = Calendar.current.startOfDay(for: currentEntry.date)
         let hasContent = hasContent(currentEntry)

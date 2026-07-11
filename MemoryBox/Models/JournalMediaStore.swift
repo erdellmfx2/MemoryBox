@@ -42,4 +42,9 @@ struct JournalMediaStore {
         guard let url = URL(string: path), url.isFileURL else { return }
         try? FileManager.default.removeItem(at: url)
     }
+
+    func deleteAll() throws {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        try FileManager.default.removeItem(at: directory)
+    }
 }

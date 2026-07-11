@@ -7,6 +7,8 @@ struct MemoryOptionsWindow: View {
     @State private var showDeleteConfirmation = false
     @AppStorage("memoryBox.optionsPanelExpanded") private var isExpanded = false
     @State private var showShareMemory = false
+    @State private var showDeleteMediaConfirmation = false
+    @State private var showDeleteJournalConfirmation = false
 
     var body: some View {
         Group {
@@ -104,6 +106,20 @@ struct MemoryOptionsWindow: View {
                     .buttonStyle(.bordered)
                 }
 
+                section("Privacy & storage") {
+                    Text("Memory Box keeps your journal and media on this device unless you intentionally share or export something.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Delete all local media", systemImage: "photo.badge.minus", role: .destructive) {
+                        showDeleteMediaConfirmation = true
+                    }
+                    .buttonStyle(.bordered)
+                    Button("Delete this journal", systemImage: "trash.slash", role: .destructive) {
+                        showDeleteJournalConfirmation = true
+                    }
+                    .buttonStyle(.bordered)
+                }
+
                 section("Coming later") {
                     placeholder("Appearance & backgrounds", symbol: "paintpalette")
                     placeholder("Export & backup", symbol: "square.and.arrow.up")
@@ -123,6 +139,18 @@ struct MemoryOptionsWindow: View {
         }
         .sheet(isPresented: $showShareMemory) {
             MemoryShareSheet(entry: viewModel.currentEntry, weather: viewModel.currentWeather)
+        }
+        .alert("Delete all local media?", isPresented: $showDeleteMediaConfirmation) {
+            Button("Delete media", role: .destructive) { viewModel.deleteAllMedia() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This keeps written entries but permanently removes every photo and voice recording saved by Memory Box.")
+        }
+        .alert("Delete this journal?", isPresented: $showDeleteJournalConfirmation) {
+            Button("Delete journal", role: .destructive) { viewModel.deleteJournal() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This permanently removes every entry and app-owned media file on this device.")
         }
     }
 

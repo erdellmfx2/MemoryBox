@@ -25,4 +25,9 @@ struct JournalStore {
         let data = try JSONEncoder().encode(entries.sorted { $0.date > $1.date })
         try data.write(to: entriesURL, options: .atomic)
     }
+
+    func deleteAll() throws {
+        guard FileManager.default.fileExists(atPath: entriesURL.path) else { return }
+        try FileManager.default.removeItem(at: entriesURL)
+    }
 }
