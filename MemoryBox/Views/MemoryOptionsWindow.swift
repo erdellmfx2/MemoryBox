@@ -5,16 +5,58 @@ struct MemoryOptionsWindow: View {
     @Environment(JournalViewModel.self) private var viewModel
     @State private var jumpDate = Date()
     @State private var showDeleteConfirmation = false
+    @AppStorage("memoryBox.optionsPanelExpanded") private var isExpanded = false
 
     var body: some View {
+        Group {
+            if isExpanded {
+                expandedPanel
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else {
+                compactTab
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+        }
+        .animation(.spring(duration: 0.32), value: isExpanded)
+    }
+
+    private var compactTab: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "trophy.fill")
+                .font(.title2)
+                .foregroundStyle(.yellow)
+            Text("Memory options")
+                .font(.caption.weight(.semibold))
+            if viewModel.entryCount > 0 {
+                Text("\(viewModel.entryCount) saved days")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Button("Open", systemImage: "chevron.up") { isExpanded = true }
+                .buttonStyle(.bordered)
+        }
+        .padding(16)
+        .frame(width: 168)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityLabel("Open memory options")
+    }
+
+    private var expandedPanel: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Memory Box options")
-                        .font(.title2.weight(.bold))
-                    Text("Open your spaces, revisit a day, and manage your memories.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("Memory Box options")
+                                .font(.title2.weight(.bold))
+                            Text("Open your spaces, revisit a day, and manage your memories.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Collapse", systemImage: "chevron.down") { isExpanded = false }
+                            .buttonStyle(.bordered)
+                    }
                 }
 
                 section("Open a window") {

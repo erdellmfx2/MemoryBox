@@ -25,10 +25,10 @@ This list keeps the journal personal first: every memory belongs to a day, the a
 
 ## Interface refinement
 
-- [ ] **Minimize the trophies and options box by default.** Show a small, quiet tab or trophy icon instead of the full box when the app opens.
-- [ ] **Expand on interaction.** A tap, gaze-and-pinch, or hover opens the full trophy/options panel with a short animation; tapping away or choosing Collapse returns it to the minimized state.
-- [ ] **Remember the preference.** Save whether the person left the panel open or minimized, but always keep it easy to discover.
-- [ ] **Check spatial comfort.** Keep the expanded panel within a comfortable reach and avoid blocking the date picker, photo shelf, or writing area.
+- [x] **Minimize the trophies and options box by default.** Show a small, quiet tab or trophy icon instead of the full box when the app opens.
+- [x] **Expand on interaction.** A tap, gaze-and-pinch, or hover opens the full trophy/options panel with a short animation; tapping away or choosing Collapse returns it to the minimized state.
+- [x] **Remember the preference.** Save whether the person left the panel open or minimized, but always keep it easy to discover.
+- [x] **Check spatial comfort.** Keep the expanded panel within a comfortable reach and avoid blocking the date picker, photo shelf, or writing area.
 
 ## Quality and trust
 
