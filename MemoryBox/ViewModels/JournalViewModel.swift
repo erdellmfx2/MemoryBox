@@ -206,6 +206,20 @@ final class JournalViewModel {
         saveCurrentEntry()
     }
 
+    func updateFigurine(_ figurine: DayFigurine) {
+        var figurines = currentEntry.attachedFigurines
+        guard let index = figurines.firstIndex(where: { $0.id == figurine.id }) else { return }
+        figurines[index] = figurine
+        currentEntry.figurines = figurines
+        saveCurrentEntry()
+    }
+
+    func resetFigurinePlacement(id: UUID) {
+        guard var figurine = currentEntry.attachedFigurines.first(where: { $0.id == id }) else { return }
+        figurine.placement = nil
+        updateFigurine(figurine)
+    }
+
     func deleteCurrentEntry() {
         let day = Calendar.current.startOfDay(for: currentEntry.date)
         for path in currentEntry.imagePaths {

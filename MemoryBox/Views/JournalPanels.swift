@@ -191,6 +191,7 @@ struct JournalComposerPanel: View {
     @State private var recorder = VoiceRecorder()
     @State private var recorderError: String?
     @State private var playingClip: String?
+    @State private var selectedFigurineID: UUID?
 
     private var titleBinding: Binding<String> {
         Binding(get: { viewModel.currentEntry.title }, set: viewModel.updateTitle)
@@ -298,6 +299,7 @@ struct JournalComposerPanel: View {
                     ForEach(FigurineKind.allCases) { kind in
                         Button {
                             viewModel.addFigurine(kind)
+                            selectedFigurineID = viewModel.currentFigurines.last?.id
                         } label: {
                             VStack(spacing: 4) {
                                 FigurineArtwork(kind: kind, size: 42)
@@ -312,7 +314,21 @@ struct JournalComposerPanel: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(viewModel.currentFigurines) { figurine in
-                                FigurineArtwork(kind: figurine.kind, size: 62)
+                                Button {
+                                    selectedFigurineID = figurine.id
+                                } label: {
+                                    VStack(spacing: 3) {
+                                        FigurineArtwork(kind: figurine.kind, size: 62)
+                                        Text(figurine.name)
+                                            .font(.caption2)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .stroke(selectedFigurineID == figurine.id ? Color.accentColor : .clear, lineWidth: 2)
+                                }
                                     .overlay(alignment: .topTrailing) {
                                         Button {
                                             viewModel.removeFigurine(id: figurine.id)
@@ -325,6 +341,14 @@ struct JournalComposerPanel: View {
                             }
                         }
                     }
+                }
+
+                if let selectedFigurine = selectedFigurine {
+                    FigurineInspector(
+                        figurine: selectedFigurine,
+                        update: viewModel.updateFigurine,
+                        resetLayout: { viewModel.resetFigurinePlacement(id: selectedFigurine.id) }
+                    )
                 }
             }
 
@@ -374,5 +398,85 @@ struct JournalComposerPanel: View {
                 recorder.playbackError = nil
             }
         }
+    }
+
+    private var selectedFigurine: DayFigurine? {
+        if let selectedFigurineID,
+           let selected = viewModel.currentFigurines.first(where: { $0.id == selectedFigurineID }) {
+            return selected
+        }
+        return viewModel.currentFigurines.last
+    }
+}
+
+private struct FigurineInspector: View {
+    let figurine: DayFigurine
+    let update: (DayFigurine) -> Void
+    let resetLayout: () -> Void
+
+    private var name: Binding<String> {
+        Binding(get: { figurine.name }, set: { newValue in
+            var updated = figurine
+            updated.name = newValue
+            update(updated)
+        })
+    }
+
+    private var note: Binding<String> {
+        Binding(get: { figurine.note }, set: { newValue in
+            var updated = figurine
+            updated.note = newValue
+            update(updated)
+        })
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Figurine details", systemImage: "cube.transparent")
+                .font(.subheadline.weight(.semibold))
+            TextField("Name this keepsake", text: name)
+                .textFieldStyle(.roundedBorder)
+            TextField("Optional note", text: note, axis: .vertical)
+                .lineLimit(2...3)
+                .textFieldStyle(.roundedBorder)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Layout for this day")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("Move")
+                    Slider(value: placementBinding(\.horizontalOffset), in: -1...1)
+                    Text("Rotate")
+                    Slider(value: placementBinding(\.rotationDegrees), in: -180...180)
+                }
+                HStack {
+                    Text("Scale")
+                    Slider(value: placementBinding(\.scale), in: 0.5...1.8)
+                    Button("Place in front") {
+                        var updated = figurine
+                        updated.placement = .inFront
+                        update(updated)
+                    }
+                    Button("Reset", role: .destructive) { resetLayout() }
+                }
+                .font(.caption)
+            }
+        }
+        .padding(12)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func placementBinding(_ keyPath: WritableKeyPath<FigurinePlacement, Double>) -> Binding<Double> {
+        Binding(
+            get: { (figurine.placement ?? .inFront)[keyPath: keyPath] },
+            set: { newValue in
+                var updated = figurine
+                var placement = updated.placement ?? .inFront
+                placement[keyPath: keyPath] = newValue
+                updated.placement = placement
+                update(updated)
+            }
+        )
     }
 }
