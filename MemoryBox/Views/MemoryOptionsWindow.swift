@@ -1,0 +1,109 @@
+import SwiftUI
+
+struct MemoryOptionsWindow: View {
+    @Environment(\.openWindow) private var openWindow
+    @Environment(JournalViewModel.self) private var viewModel
+    @State private var jumpDate = Date()
+    @State private var showDeleteConfirmation = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Memory Box options")
+                        .font(.title2.weight(.bold))
+                    Text("Open your spaces, revisit a day, and manage your memories.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                section("Open a window") {
+                    HStack {
+                        Button("Photos", systemImage: "photo.on.rectangle") { openWindow(id: MemoryBoxWindow.photos) }
+                        Button("Journal", systemImage: "pencil.and.list.clipboard") { openWindow(id: MemoryBoxWindow.journal) }
+                        Button("Weather", systemImage: "cloud.sun") { openWindow(id: MemoryBoxWindow.weather) }
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                section("Jump to a day") {
+                    DatePicker("Date", selection: $jumpDate, in: ...Date(), displayedComponents: .date)
+                        .datePickerStyle(.compact)
+                    Button("Open this day", systemImage: "calendar") {
+                        viewModel.updateSelection(date: jumpDate)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                section("Your archive") {
+                    HStack(spacing: 12) {
+                        summary("Days", value: viewModel.entryCount, symbol: "calendar")
+                        summary("Photos", value: viewModel.photoCount, symbol: "photo")
+                        summary("Voice", value: viewModel.voiceCount, symbol: "waveform")
+                    }
+                }
+
+                section("Trophies") {
+                    trophy("First memory", earned: viewModel.entryCount >= 1)
+                    trophy("Seven days remembered", earned: viewModel.entryCount >= 7)
+                    trophy("Thirty-day archive", earned: viewModel.entryCount >= 30)
+                    trophy("First voice memory", earned: viewModel.voiceCount >= 1)
+                }
+
+                section("Current day") {
+                    Button("Delete this entry", systemImage: "trash", role: .destructive) {
+                        showDeleteConfirmation = true
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                section("Coming later") {
+                    placeholder("Appearance & backgrounds", symbol: "paintpalette")
+                    placeholder("Export & backup", symbol: "square.and.arrow.up")
+                    placeholder("Reminders", symbol: "bell")
+                    placeholder("Privacy & permissions", symbol: "hand.raised")
+                    placeholder("Accessibility", symbol: "accessibility")
+                    placeholder("Storage management", symbol: "externaldrive")
+                }
+            }
+            .padding(24)
+        }
+        .alert("Delete this memory?", isPresented: $showDeleteConfirmation) {
+            Button("Delete", role: .destructive) { viewModel.deleteCurrentEntry() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This removes the text, photos, figurines, and all voice recordings for the selected day.")
+        }
+    }
+
+    @ViewBuilder
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.headline)
+            content()
+        }
+        .padding(16)
+        .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func summary(_ title: String, value: Int, symbol: String) -> some View {
+        VStack(spacing: 5) {
+            Image(systemName: symbol).foregroundStyle(Color.accentColor)
+            Text("\(value)").font(.title3.weight(.bold))
+            Text(title).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func trophy(_ title: String, earned: Bool) -> some View {
+        Label(title, systemImage: earned ? "trophy.fill" : "trophy")
+            .foregroundStyle(earned ? .yellow : .secondary)
+            .font(.subheadline)
+    }
+
+    private func placeholder(_ title: String, symbol: String) -> some View {
+        Label(title + " · Coming soon", systemImage: symbol)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+}

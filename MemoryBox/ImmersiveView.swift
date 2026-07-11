@@ -1,6 +1,5 @@
 import SwiftUI
 import RealityKit
-import RealityKitContent
 
 struct ImmersiveView: View {
     @Bindable var viewModel: JournalViewModel
@@ -35,12 +34,13 @@ struct ImmersiveView: View {
                 root.addChild(leftAttachment)
             }
             
-            // Ceiling
+            // Sky Portal (formerly Ceiling)
             if let ceilingAttachment = attachments.entity(for: "Ceiling") {
-                ceilingAttachment.position = [0, 3, 0]
-                // Rotate to face down? Or just flat.
-                // Facing down means rotating -90 around X.
-                ceilingAttachment.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+                // Positioned slightly to the right (1.2m) and forward (-0.5m)
+                ceilingAttachment.position = [1.2, 1.2, -1.0]
+                // Face the user (no rotation needed for vertical standing plate)
+                ceilingAttachment.orientation = simd_quatf(angle: 0, axis: [1,0,0])
+                ceilingAttachment.scale = [1.5, 1.5, 1.5]
                 root.addChild(ceilingAttachment)
             }
             
@@ -50,7 +50,7 @@ struct ImmersiveView: View {
                 FrontWallView(viewModel: viewModel)
             }
             Attachment(id: "RightWall") {
-                RightWallView()
+                JournalComposerPanel(viewModel: viewModel)
             }
             Attachment(id: "LeftWall") {
                 LeftWallView(viewModel: viewModel)

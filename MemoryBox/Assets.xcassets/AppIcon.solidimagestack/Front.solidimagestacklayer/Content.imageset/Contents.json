@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+	  "filename" : "learning-always-icon.png",
       "idiom" : "vision",
       "scale" : "2x"
     }

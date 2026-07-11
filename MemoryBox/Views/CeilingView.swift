@@ -4,29 +4,20 @@ struct CeilingView: View {
     @Bindable var viewModel: JournalViewModel
     
     var body: some View {
-        HStack(spacing: 30) {
+        VStack(spacing: 0) {
             if let weather = viewModel.currentWeather {
-                Image(systemName: iconName(for: weather.condition))
+                Image(weather.imageName)
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 100, height: 100)
-                    .foregroundStyle(.primary)
-                
-                VStack(alignment: .leading) {
-                    Text("\(weather.temperature)°")
-                        .font(.system(size: 80))
-                        .fontWeight(.bold)
-                    
-                    Text(weather.condition)
-                        .font(.largeTitle)
-                        .foregroundStyle(.secondary)
-                }
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 600, height: 600)
+                    .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+                    .shadow(color: .black.opacity(0.5), radius: 30)
             } else {
                 ProgressView()
+                    .frame(width: 600, height: 600)
             }
         }
-        .padding(50)
-        // No glass background, making it floating elements
+        .background(Color.clear)
     }
     
     func iconName(for condition: String) -> String {

@@ -1,30 +1,22 @@
 import SwiftUI
 
 struct RightWallView: View {
+    @Bindable var viewModel: JournalViewModel
+
+    private var textBinding: Binding<String> {
+        Binding(get: { viewModel.currentEntry.text }, set: viewModel.updateText)
+    }
+
     var body: some View {
-        VStack(spacing: 40) {
+        VStack(spacing: 18) {
             Text("Make an Entry")
                 .font(.title)
-            
-            HStack(spacing: 40) {
-                Button(action: {
-                    // Action to open text entry
-                    print("Text Entry")
-                }) {
-                    Label("Text", systemImage: "pencil.and.scribble")
-                        .font(.largeTitle)
-                        .padding()
-                }
-                
-                Button(action: {
-                    // Action to start recording
-                    print("Voice Entry")
-                }) {
-                    Label("Voice", systemImage: "mic.fill")
-                        .font(.largeTitle)
-                        .padding()
-                }
-            }
+            TextField("Title", text: Binding(get: { viewModel.currentEntry.title }, set: viewModel.updateTitle))
+                .textFieldStyle(.roundedBorder)
+            TextEditor(text: textBinding)
+                .frame(width: 360, height: 190)
+                .padding(8)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .padding()
         .glassBackgroundEffect()
@@ -32,5 +24,5 @@ struct RightWallView: View {
 }
 
 #Preview {
-    RightWallView()
+    RightWallView(viewModel: JournalViewModel())
 }

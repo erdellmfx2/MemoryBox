@@ -15,7 +15,7 @@ struct FrontWallView: View {
                 .padding()
                 .glassBackgroundEffect()
             
-            Text(viewModel.currentEntry?.text.isEmpty == false ? "Entry Exists" : "No Entry")
+            Text(viewModel.hasMeaningfulEntry(on: viewModel.selectedDate) ? "Entry Exists" : "No Entry")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
